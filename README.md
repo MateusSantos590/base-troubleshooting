@@ -3,7 +3,7 @@
 **32 guias de troubleshooting para Help Desk e Service Desk N1 — explicados passo a passo, com o porquê de cada ação — mais dicionário de erros, dicas de bolso, comunicação com o usuário e casos práticos com gabarito.**
 
 [![Verificação de links](https://github.com/MateusSantos590/base-troubleshooting/actions/workflows/verificar-links.yml/badge.svg)](https://github.com/MateusSantos590/base-troubleshooting/actions/workflows/verificar-links.yml)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-3.0-blue)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-3.1-blue)
 ![Guias](https://img.shields.io/badge/guias-32-orange)
 ![Idioma](https://img.shields.io/badge/idioma-portugu%C3%AAs-green)
 
@@ -190,6 +190,7 @@ Os guias resolvem problemas específicos. Estas páginas ensinam o que vale para
 | [**Dicas de bolso**](docs/DICAS.md) | Ferramentas nativas do Windows, atalhos, truques de diagnóstico, dicas por categoria e mitos | Para consultar durante o atendimento |
 | [**Comunicação**](docs/COMUNICACAO.md) | O que dizer em cada momento, como traduzir jargão e lidar com situações difíceis | Antes de atender o primeiro usuário real |
 | [**Casos práticos**](docs/CASOS_PRATICOS.md) | 8 chamados fictícios, do básico ao avançado, com gabarito | Para treinar e revisar |
+| [**Chamados simulados**](docs/CHAMADOS_SIMULADOS.md) | 15 chamados simulados, já resolvidos, com testes, diagnóstico, solução e registro pronto | Para ver como fica um atendimento completo |
 | [**Glossário**](docs/GLOSSARIO.md) | Mais de 110 termos técnicos explicados com analogias | Quando uma palavra travar a leitura |
 | [**Modelo de chamado**](docs/MODELO_CHAMADO.md) | Como registrar e encaminhar ao N2 | Ao registrar qualquer atendimento |
 | [**Plano de validação**](docs/VALIDACAO.md) | Roteiro para testar cada guia em laboratório | Para transformar procedimento proposto em procedimento testado |
@@ -250,6 +251,7 @@ base-troubleshooting/
 │   ├── DICAS.md            ← ferramentas, atalhos, truques e mitos
 │   ├── COMUNICACAO.md      ← como falar com o usuário
 │   ├── CASOS_PRATICOS.md   ← chamados fictícios com gabarito
+│   ├── CHAMADOS_SIMULADOS.md← 15 chamados simulados com diagnóstico e solução
 │   ├── GLOSSARIO.md        ← termos técnicos em linguagem simples
 │   ├── MODELO_CHAMADO.md   ← como registrar e encaminhar ao N2
 │   └── VALIDACAO.md        ← plano para testar os guias em laboratório

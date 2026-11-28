@@ -4,6 +4,16 @@
 
 Todas as mudanças relevantes desta base estão registradas aqui.
 
+## 3.1 — 28/11/2026
+
+**Adicionado**
+
+- [`docs/CHAMADOS_SIMULADOS.md`](docs/CHAMADOS_SIMULADOS.md): 15 chamados simulados, cada um com relato, triagem, tabela de testes, diagnóstico, solução, validação e registro pronto para copiar. Cobrem impressão, Wi-Fi, rede cabeada, lentidão, disco, Outlook, VPN, senha, MFA, monitor, OneDrive, pasta de rede e Windows Update. Cinco terminam em encaminhamento ao N2 ou à segurança e um fica em acompanhamento.
+
+**Não alterado**
+
+- Os chamados são fictícios e os resultados são simulados. Nenhum cenário foi executado em laboratório e todos continuam como **Não executado** no plano de validação.
+
 ## 3.0 — 24/11/2026
 
 Expansão de conteúdo: mais problemas cobertos e material de apoio para consulta rápida e treino. O molde dos guias e as regras de segurança não mudaram.
