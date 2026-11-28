@@ -3,11 +3,12 @@
 **32 guias de troubleshooting para Help Desk e Service Desk N1 — explicados passo a passo, com o porquê de cada ação — mais dicionário de erros, dicas de bolso, comunicação com o usuário e casos práticos com gabarito.**
 
 [![Verificação de links](https://github.com/MateusSantos590/base-troubleshooting/actions/workflows/verificar-links.yml/badge.svg)](https://github.com/MateusSantos590/base-troubleshooting/actions/workflows/verificar-links.yml)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-3.0-blue)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-3.1-blue)
 ![Guias](https://img.shields.io/badge/guias-32-orange)
+![Casos reais](https://img.shields.io/badge/casos%20reais-1-red)
 ![Idioma](https://img.shields.io/badge/idioma-portugu%C3%AAs-green)
 
-[Comece aqui](#comece-aqui) · [Qual guia usar?](#qual-guia-usar) · [Índice dos guias](#indice) · [Material de apoio](#material-de-apoio) · [Método](docs/METODO.md) · [Mensagens de erro](docs/MENSAGENS_DE_ERRO.md) · [Glossário](docs/GLOSSARIO.md)
+[Comece aqui](#comece-aqui) · [Qual guia usar?](#qual-guia-usar) · [Índice dos guias](#indice) · [Material de apoio](#material-de-apoio) · [**Casos reais**](casos-reais/README.md) · [Método](docs/METODO.md) · [Mensagens de erro](docs/MENSAGENS_DE_ERRO.md) · [Glossário](docs/GLOSSARIO.md)
 
 ---
 
@@ -31,7 +32,7 @@ Cada guia responde a quatro perguntas:
 | **Recrutador ou gestor** | Vê como o autor pensa: diagnóstico, segurança, documentação e comunicação |
 
 > [!IMPORTANT]
-> **Natureza do material:** cenários didáticos, **não** chamados reais. Os procedimentos **não foram testados em laboratório** nesta versão (veja o [plano de validação](docs/VALIDACAO.md)). Adapte à versão dos produtos e às permissões da sua empresa.
+> **Natureza do material:** os 32 guias são cenários didáticos, **não** chamados reais. Os atendimentos reais ficam separados, na seção [Casos reais](casos-reais/README.md). Os procedimentos **não foram testados em laboratório** nesta versão (veja o [plano de validação](docs/VALIDACAO.md)). Adapte à versão dos produtos e às permissões da sua empresa.
 
 ---
 
@@ -196,6 +197,19 @@ Os guias resolvem problemas específicos. Estas páginas ensinam o que vale para
 
 ---
 
+<a id="casos-reais"></a>
+## Casos reais
+
+Os guias ensinam a teoria. Esta seção mostra a **solução aplicada em campo**, em clientes de verdade, com autorização por escrito e dados anonimizados. Cada problema vem com causa, impacto, solução e o teste que provou que funcionou.
+
+| Caso | Resultado | Ver |
+|---|---|---|
+| **Auditoria de TI em uma barbearia** · 4 pessoas, nenhuma de TI | 7 de 7 problemas resolvidos e testados em 2 visitas: câmeras fechadas para a internet, backup com recuperação testada, senha única trocada por cofre e verificação em duas etapas, Wi-Fi do fundo de 6 para 52 Mbps | [Case completo](casos-reais/auditoria-barbearia/docs/09-case-rh.md) · [Página do case](https://mateussantos590.github.io/base-troubleshooting/casos-reais/auditoria-barbearia/) |
+
+Todos os casos, o formato e as regras de publicação: [**casos-reais/**](casos-reais/README.md).
+
+---
+
 ## Como cada guia é organizado
 
 Todos os guias seguem **o mesmo molde**, para você saber onde encontrar cada informação:
@@ -253,6 +267,9 @@ base-troubleshooting/
 │   ├── GLOSSARIO.md        ← termos técnicos em linguagem simples
 │   ├── MODELO_CHAMADO.md   ← como registrar e encaminhar ao N2
 │   └── VALIDACAO.md        ← plano para testar os guias em laboratório
+├── casos-reais/            ← atendimentos reais, anonimizados e autorizados
+│   ├── README.md           ← índice dos casos e regras de publicação
+│   └── auditoria-barbearia/← case completo, página, método e scripts de coleta
 ├── scripts/
 │   └── verificar_links.py  ← confere se todos os links internos funcionam
 ├── CONTRIBUTING.md         ← como sugerir melhorias

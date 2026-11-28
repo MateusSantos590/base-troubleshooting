@@ -4,6 +4,19 @@
 
 Todas as mudanças relevantes desta base estão registradas aqui.
 
+## 3.1 — 28/11/2026
+
+Primeira seção com atendimentos reais, separada dos guias didáticos.
+
+**Adicionado**
+
+- [`casos-reais/`](casos-reais/README.md): nova seção com casos reais, autorizados e anonimizados, no formato causa, problema, impacto, solução e prova.
+- [Auditoria de TI em uma barbearia](casos-reais/auditoria-barbearia/docs/09-case-rh.md): 7 problemas encontrados e 7 resolvidos e testados em 2 visitas. Inclui página do case, método (CIS Controls v8 IG1 e NIST CSF 2.0), roteiro de campo, termo de autorização, checklist de anonimização e scripts de coleta somente leitura.
+
+**Alterado**
+
+- README: link "Casos reais" na navegação, seção própria e aviso de natureza do material separando guias didáticos de casos reais.
+
 ## 3.0 — 24/11/2026
 
 Expansão de conteúdo: mais problemas cobertos e material de apoio para consulta rápida e treino. O molde dos guias e as regras de segurança não mudaram.

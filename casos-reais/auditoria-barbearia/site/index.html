@@ -1,0 +1,511 @@
+<title>Auditoria TI Barbearia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Case real de auditoria de TI em uma barbearia: 7 problemas encontrados, 7 resolvidos e testados. Antes e depois explicados para quem não é de TI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout "Degradê Clínico": coluna de leitura de ~68ch; cada seção responde a UMA pergunta de quem não é de TI,
+   na ordem em que ela surge: o que aconteceu? → resolveu mesmo? → como você sabe? → e o detalhe? → quem é você?
+   Único gesto ousado: a faixa de traços do topo, que vai do caos vermelho à ordem azul. */
+:root{
+  --paper:#F0F2F1; --card:#FFFFFF; --ink:#161B22; --muted:#5B6472; --rule:#D5DAD8; --wash:#E5E9E7;
+  --red:#B8322A; --red-wash:#F5E1DE; --steel:#2C5C8A; --steel-wash:#DDE7F1; --green:#2D7A4F; --green-wash:#DDEEE3; --amber:#A8650F; --amber-wash:#F5E8D4;
+  --f-display:"Instrument Serif","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --t-xs:.8125rem; --t-s:.9375rem; --t-m:1.0625rem; --t-l:1.375rem; --t-xl:clamp(2rem,4.6vw,2.875rem); --t-hero:clamp(2.6rem,7.2vw,4.9rem);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#11151B; --card:#181D25; --ink:#E6E9ED; --muted:#9AA3B0; --rule:#2B323D; --wash:#1F252F;
+  --red:#EE6B5F; --red-wash:#3A1F1D; --steel:#7EAEDD; --steel-wash:#1B2A3B; --green:#6CC28F; --green-wash:#1A3226; --amber:#E4A24E; --amber-wash:#3A2C18;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11151B; --card:#181D25; --ink:#E6E9ED; --muted:#9AA3B0; --rule:#2B323D; --wash:#1F252F;
+  --red:#EE6B5F; --red-wash:#3A1F1D; --steel:#7EAEDD; --steel-wash:#1B2A3B; --green:#6CC28F; --green-wash:#1A3226; --amber:#E4A24E; --amber-wash:#3A2C18;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:var(--t-m);line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin:0 auto}
+.read{max-width:68ch}
+h1,h2{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0;letter-spacing:-.005em}
+h1{font-size:var(--t-hero);line-height:1.02}
+h2{font-size:var(--t-xl);line-height:1.08}
+h3{font-family:var(--f-body);font-size:var(--t-m);font-weight:600;margin:0;line-height:1.35}
+p{margin:0}
+em.s{font-family:var(--f-display);font-style:italic;font-size:1.08em}
+a{color:var(--steel);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--steel);outline-offset:3px;border-radius:3px}
+.label{font-family:var(--f-mono);font-size:var(--t-xs);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+.banner{margin-top:18px;border:1px dashed var(--amber);background:var(--amber-wash);padding:12px 14px;border-radius:8px;font-size:var(--t-xs)}
+.banner b{color:var(--amber)}
+
+/* Hero */
+.hero{padding-block:56px 28px;display:grid;gap:24px}
+.hero .sub{font-size:var(--t-l);line-height:1.45;color:var(--muted);max-width:44ch}
+.hero .sub strong{color:var(--ink);font-weight:500}
+.proof{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
+.proof div{padding:16px 14px 14px 0;display:grid;gap:2px}
+.proof div + div{padding-left:14px;border-left:1px solid var(--rule)}
+.proof b{font-family:var(--f-display);font-weight:400;font-size:2.4rem;line-height:1}
+.proof span{font-size:var(--t-xs);color:var(--muted)}
+.proof .ok b{color:var(--green)}
+.fade{display:block;width:100%;height:120px;margin-top:4px}
+.fade-legend{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted)}
+
+section{padding-block:64px;border-top:1px solid var(--rule);display:grid;gap:26px}
+.sh{display:grid;gap:10px}
+.sh .q{font-family:var(--f-mono);font-size:var(--t-xs);color:var(--steel);letter-spacing:.04em}
+.sh p{color:var(--muted);max-width:62ch}
+
+/* Antes → Agora (resumo leigo) */
+.ba{display:grid;gap:14px}
+.ba-row{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) 28px minmax(0,1fr);gap:16px;align-items:stretch;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.ba-row .topic{display:grid;align-content:center;gap:2px}
+.ba-row .topic h3{font-family:var(--f-display);font-weight:400;font-size:1.6rem;line-height:1.1}
+.side{display:grid;gap:4px;align-content:start;border-radius:6px;padding:12px 14px}
+.side.b{background:var(--red-wash)} .side.a{background:var(--green-wash)}
+.side .label{color:inherit;opacity:.85}
+.side.b .label{color:var(--red)} .side.a .label{color:var(--green)}
+.arrow{display:grid;place-items:center;color:var(--muted);font-family:var(--f-mono)}
+
+/* Provas */
+.tests{background:var(--card);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.test{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:14px;padding:16px 18px;align-items:start}
+.test + .test{border-top:1px solid var(--rule)}
+.tick{width:28px;height:28px;border-radius:50%;background:var(--green-wash);color:var(--green);display:grid;place-items:center;font-weight:600}
+.test p{font-size:var(--t-s);color:var(--muted)}
+.res{font-family:var(--f-mono);font-size:var(--t-xs);color:var(--green);white-space:nowrap;padding-top:3px}
+
+/* Problemas */
+.probs{display:grid;gap:16px}
+.prob{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:22px;display:grid;gap:16px}
+.prob-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:baseline}
+.prob-h .n{font-family:var(--f-display);font-size:2rem;line-height:1;color:var(--muted)}
+.prob-h h3{font-size:var(--t-l);font-weight:500}
+.sev{font-family:var(--f-mono);font-size:.75rem;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.sev.crit{background:var(--red-wash);color:var(--red)} .sev.high{background:var(--amber-wash);color:var(--amber)}
+.sev.med{background:var(--steel-wash);color:var(--steel)} .sev.low{background:var(--wash);color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--rule)}
+.step{padding:14px 14px 0 0;display:grid;gap:4px;align-content:start;font-size:var(--t-s)}
+.step + .step{padding-left:14px;border-left:1px solid var(--rule)}
+.step .label{font-size:.72rem}
+.step.done .label{color:var(--green)}
+details.tech summary{cursor:pointer;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted);list-style:none;display:inline-flex;gap:6px;align-items:center}
+details.tech summary::-webkit-details-marker{display:none}
+details.tech summary::before{content:"+";display:inline-grid;place-items:center;width:16px;height:16px;border:1px solid var(--rule);border-radius:3px}
+details.tech[open] summary::before{content:"−"}
+.ev{margin-top:10px;font-family:var(--f-mono);font-size:.8125rem;background:var(--wash);border-radius:6px;padding:12px 14px;overflow-x:auto;white-space:pre}
+.ref{margin-top:8px;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted)}
+
+/* Wi-Fi */
+.wifi{display:grid;grid-template-columns:minmax(0,520px);gap:14px}
+.spot{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:18px;display:grid;gap:12px;align-content:start}
+.spot h3{font-size:var(--t-s)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;gap:3px}
+.bar .track{height:10px;border-radius:5px;background:var(--wash);overflow:hidden}
+.bar .fill{height:100%;border-radius:5px}
+.bar .lbl{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted)}
+.bar .lbl b{color:var(--ink);font-weight:500}
+.spot .say{font-size:var(--t-xs);color:var(--muted);border-top:1px solid var(--rule);padding-top:10px}
+.spot .say b{color:var(--green);font-weight:500}
+
+/* Nota */
+.score{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:center}
+.gauge{display:grid;gap:14px}
+.gline{display:grid;grid-template-columns:70px minmax(0,1fr) 52px;gap:12px;align-items:center;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted)}
+.gline .track{height:14px;border-radius:7px;background:var(--wash);overflow:hidden}
+.gline .fill{height:100%}
+.gline b{font-family:var(--f-display);font-weight:400;font-size:2rem;color:var(--ink);text-align:right}
+.ctrls{display:grid;gap:0;background:var(--card);border:1px solid var(--rule);border-radius:10px}
+.c{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:11px 16px;font-size:var(--t-s);align-items:center}
+.c + .c{border-top:1px solid var(--rule)}
+.dots{display:flex;gap:3px;align-items:center;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted)}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--wash);border:1px solid var(--rule)}
+.dots i.b{background:var(--red);border-color:var(--red)} .dots i.a{background:var(--green);border-color:var(--green)}
+.dots .sep{margin:0 6px}
+
+/* Depoimento */
+blockquote{margin:0;padding:8px 0 8px 22px;border-left:2px solid var(--steel);display:grid;gap:12px}
+blockquote p{font-family:var(--f-display);font-size:clamp(1.6rem,3.4vw,2.2rem);line-height:1.2}
+blockquote cite{font-style:normal;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--muted)}
+
+/* Cronograma */
+.tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:1px solid var(--ink)}
+.tl > div{padding:14px 14px 0 0;display:grid;gap:4px;align-content:start;font-size:var(--t-s)}
+.tl > div + div{padding-left:14px;border-left:1px solid var(--rule)}
+.tl .when{font-family:var(--f-mono);font-size:var(--t-xs);color:var(--steel)}
+.tl p{color:var(--muted);font-size:var(--t-xs);line-height:1.55}
+
+/* Rotina */
+.routine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.routine > div{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:18px;display:grid;gap:6px;align-content:start}
+.routine .when{font-family:var(--f-display);font-size:1.5rem;line-height:1.1}
+.routine p{font-size:var(--t-s);color:var(--muted)}
+
+/* Técnico */
+.techs{display:grid;gap:10px}
+details.box{background:var(--card);border:1px solid var(--rule);border-radius:10px}
+details.box > summary{cursor:pointer;list-style:none;padding:16px 18px;display:flex;justify-content:space-between;gap:12px;font-weight:500}
+details.box > summary::-webkit-details-marker{display:none}
+details.box > summary::after{content:"+";font-family:var(--f-mono);color:var(--muted)}
+details.box[open] > summary::after{content:"−"}
+details.box .in{padding:0 18px 18px;display:grid;gap:12px;font-size:var(--t-s)}
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:var(--t-xs)}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--f-mono);font-weight:500;color:var(--muted);background:var(--wash);text-transform:uppercase;letter-spacing:.05em;font-size:.7rem}
+tr:last-child td{border-bottom:0}
+
+/* IA + glossário */
+.ai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ai > div{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:20px;display:grid;gap:10px;align-content:start}
+.ai ul{margin:0;padding-left:1.1em;display:grid;gap:4px;font-size:var(--t-s)}
+.tag{display:inline-block;font-family:var(--f-mono);font-size:.75rem;border:1px solid var(--rule);background:var(--wash);border-radius:4px;padding:2px 7px;margin:0 4px 4px 0}
+.gloss{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.gloss div{padding:12px 0;border-top:1px solid var(--rule);display:grid;gap:2px;font-size:var(--t-s)}
+.gloss b{font-weight:600}
+.gloss span{color:var(--muted)}
+
+footer{padding-block:36px 56px;border-top:1px solid var(--ink);display:grid;gap:8px;font-size:var(--t-xs);color:var(--muted)}
+footer strong{color:var(--ink);font-weight:500;font-size:var(--t-s)}
+
+@media (max-width:820px){
+  .ba-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .ba-row .topic{grid-column:1/-1}
+  .ba-row .arrow{display:none}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .step:nth-child(3){padding-left:0;border-left:0}
+  .wifi{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .score{grid-template-columns:1fr}
+  .tl{grid-template-columns:1fr;border-top:0;border-left:1px solid var(--ink)}
+  .tl > div,.tl > div + div{padding:0 0 18px 16px;border-left:0}
+  .routine,.ai{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .proof{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .proof div:nth-child(3){padding-left:0;border-left:0}
+  .proof div:nth-child(n+3){border-top:1px solid var(--rule)}
+  .ba-row{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .step + .step{padding-left:0;border-left:0}
+  .wifi,.gloss{grid-template-columns:1fr}
+  .prob-h{grid-template-columns:auto minmax(0,1fr)}
+  .prob-h .sev{grid-column:2;justify-self:start}
+  .test{grid-template-columns:32px minmax(0,1fr)}
+  .res{grid-column:2}
+}
+</style>
+
+<div class="wrap">
+
+  <!-- 1 · O que aconteceu? -->
+  <header class="hero">
+    <p class="label">Case de campo · TI para pequeno negócio · cliente anônimo</p>
+    <h1>O dono pediu para arrumar o Wi-Fi. Encontrei <em class="s">sete</em> problemas e resolvi os sete.</h1>
+    <p class="sub" id="sub"></p>
+    <div class="proof" id="proof"></div>
+    <div>
+      <canvas class="fade" id="fade" aria-label="Faixa decorativa: traços desordenados em vermelho à esquerda que se organizam em azul à direita, representando o antes e o depois"></canvas>
+      <div class="fade-legend"><span>antes</span><span>depois</span></div>
+    </div>
+  </header>
+
+  <!-- 2 · Mudou o quê, na prática? -->
+  <section>
+    <div class="sh">
+      <span class="q">Em 30 segundos</span>
+      <h2>O que mudou para a barbearia</h2>
+      <p>Sem termos técnicos. Os três riscos que mais poderiam custar dinheiro ao dono, como estavam e como ficaram.</p>
+    </div>
+    <div class="ba" id="ba"></div>
+  </section>
+
+  <!-- 3 · Como eu sei que resolveu? -->
+  <section>
+    <div class="sh">
+      <span class="q">A pergunta mais importante</span>
+      <h2>Como eu sei que está resolvido</h2>
+      <p>Arrumar não basta: cada correção foi testada na frente do dono. Se um teste falhasse, o problema continuava aberto.</p>
+    </div>
+    <div class="tests" id="tests"></div>
+  </section>
+
+  <!-- 4 · Quais eram os problemas? -->
+  <section>
+    <div class="sh">
+      <span class="q">Um por um</span>
+      <h2>Os sete problemas</h2>
+      <p>Do mais urgente para o mais leve. Cada um tem quatro partes: o que acontecia, por que era perigoso, o que eu fiz e como testei. O detalhe técnico fica guardado no "+".</p>
+    </div>
+    <div class="probs" id="probs"></div>
+  </section>
+
+  <!-- 5 · E o Wi-Fi, que era o pedido? -->
+  <section>
+    <div class="sh">
+      <span class="q">O pedido original</span>
+      <h2>O Wi-Fi, ponto a ponto</h2>
+      <p id="wifiText"></p>
+    </div>
+    <div class="wifi" id="wifi"></div>
+  </section>
+
+  <!-- 9 · Vai continuar funcionando? -->
+  <section>
+    <div class="sh">
+      <span class="q">Para não voltar a quebrar</span>
+      <h2>O que o dono faz daqui em diante</h2>
+      <p>Segurança que depende de mim não dura. Deixei três rotinas simples, escritas em uma folha só.</p>
+    </div>
+    <div class="routine" id="routine"></div>
+  </section>
+
+  <!-- 10 · Para quem é da área -->
+  <section>
+    <div class="sh">
+      <span class="q">Para quem é da área</span>
+      <h2>Método, inventário e critérios</h2>
+      <p>Referências: CIS Controls v8, Grupo 1 (o básico recomendado para empresas sem equipe de TI), e NIST Cybersecurity Framework 2.0. Tudo feito com autorização por escrito.</p>
+    </div>
+    <div class="techs">
+      <details class="box"><summary>Inventário: <span id="invN"></span></summary>
+        <div class="in"><p id="invText"></p><p class="muted">Modelos, IPs, MACs e números de série ficam só com o cliente.</p></div>
+      </details>
+      <details class="box"><summary>Como trabalhei</summary>
+        <div class="in"><ul style="margin:0;padding-left:1.1em;display:grid;gap:4px" id="method"></ul></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 11 · Transparência -->
+  <section>
+    <div class="sh">
+      <span class="q">Transparência</span>
+      <h2>O que fiz eu, o que fez a IA</h2>
+    </div>
+    <div class="ai">
+      <div>
+        <h3>Feito por mim, em campo</h3>
+        <ul>
+          <li>Visitas, conversa com o dono e a equipe</li>
+          <li>Inventário, varredura da rede, medição do Wi-Fi</li>
+          <li>Análise de risco e ordem de prioridade</li>
+          <li>Todas as correções e todos os testes</li>
+          <li>Treinamento da equipe</li>
+          <li>Revisão de cada número e texto desta página</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Feito com IA</h3>
+        <p style="font-size:var(--t-s)">O visual desta página, os gráficos e a prancha ilustrativa foram gerados com o <strong>Claude Code</strong>, da Anthropic, a partir dos meus dados e das minhas instruções.</p>
+        <div><span class="tag">artifact-design</span><span class="tag">canvas-design</span><span class="tag">dataviz</span><span class="tag">artifact-diagramming</span></div>
+        <p class="muted" style="font-size:var(--t-xs)">Skills usadas: layout com tema claro e escuro e adaptado para celular, identidade visual "Degradê Clínico", gráficos desenhados em escala e diagramas.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 · Glossário -->
+  <section>
+    <div class="sh"><span class="q">Palavras desta página</span><h2>Glossário rápido</h2></div>
+    <div class="gloss" id="gloss"></div>
+  </section>
+
+  <footer>
+    <strong id="author"></strong>
+    <p>Cliente anonimizado com autorização por escrito. Nome, endereço, nomes de rede, IPs, modelos e imagens identificáveis foram removidos.</p>
+    <p style="font-family:var(--f-mono)">CIS Controls v8 (IG1) · NIST CSF 2.0 · Cartilha CERT.br · LGPD (Lei 13.709/2018)</p>
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   DADOS DO CASE: edite só este objeto. Troque os exemplos pelos dados reais
+   e mude dadosReais para true. A página inteira é montada a partir daqui.
+   ============================================================ */
+const CASE = {
+  dadosReais: true,
+  autor: "Mateus Santos Telles · Suporte e Infraestrutura de TI",
+  sub: "Barbearia de bairro, 4 pessoas, ninguém de TI. Em <strong>2 visitas</strong>, fechei as câmeras que estavam abertas para a internet, criei cópia dos dados e tirei a mesma senha de 6 contas.",
+  provaRapida: [["7/7","problemas resolvidos","ok"],["9","testes aprovados","ok"],["2","visitas, 10 horas",""],["R$ 1.450","custo para o cliente",""]],
+
+  resumo: [
+    ["Câmeras", "Qualquer pessoa na internet podia assistir às câmeras e apagar gravações. A senha era a de fábrica.", "Senha forte, porta fechada e acesso só pelo aplicativo oficial. Testado pelo 4G: bloqueado."],
+    ["Dados", "Agenda, clientes e financeiro existiam só no notebook. Nunca tinha sido feita uma cópia.", "Cópia diária na nuvem e semanal em pendrive guardado desconectado. Arquivo recuperado em 3 minutos."],
+    ["Contas", "6 contas com a mesma senha, nenhuma com código no celular. Ex-funcionários ainda entravam.", "Cada conta com senha própria e código no celular. Todos os acessos antigos revogados."]
+  ],
+
+  testes: [
+    ["Câmeras não abrem pela internet", "Tentei acessar as câmeras pelo 4G do celular, de fora da loja.", "Bloqueado"],
+    ["Senha da etiqueta do roteador não funciona", "Tentei entrar no painel do roteador com a senha de fábrica.", "Recusada"],
+    ["Nenhuma porta aberta para a internet", "Testei de fora as portas que estavam abertas.", "Nenhuma responde"],
+    ["Cliente não enxerga o computador", "Conectei um celular na rede de clientes e tentei alcançar o notebook.", "Bloqueado"],
+    ["Dados voltam se algo der errado", "Apaguei um arquivo na frente do dono e recuperei.", "Recuperado em 3 min"],
+    ["Senha vazada não abre as contas", "Entrei em cada uma das 6 contas: todas pediram o código do celular.", "6 de 6"],
+    ["Antivírus em dia", "Conferi a data da última atualização e fiz uma varredura completa.", "Atualizado, 0 ameaças"],
+    ["Wi-Fi alcança o fundo da loja", "Medi de novo com o mesmo aparelho, no mesmo ponto e horário.", "6 → 52 Mbps"],
+    ["Nada desconhecido na rede", "Repeti a varredura da rede 7 dias depois.", "0 desconhecidos"]
+  ],
+
+  problemas: [
+    {sev:"crit",t:"As câmeras podiam ser vistas por qualquer pessoa na internet",
+     antes:"O instalador deixou a senha padrão, e o UPnP abriu a porta para a internet sozinho.",
+     perigo:"Qualquer pessoa poderia ver os clientes ao vivo e apagar gravações.",
+     feito:"Troquei a senha, atualizei o firmware, fechei a porta e deixei o acesso só pelo aplicativo oficial.",
+     teste:"Pelo 4G, de fora da loja: bloqueado.",
+     ev:"senha padrão do fabricante: aceita\nfirmware: 2019\nacesso pela internet: aberto", ref:"CIS 4.7 · 4.4 · 12.1"},
+    {sev:"crit",t:"O roteador usava a senha da etiqueta",
+     antes:"A operadora instalou e ninguém mexeu depois. WPS e UPnP estavam ligados.",
+     perigo:"Quem lesse a etiqueta poderia desviar a equipe para sites falsos de banco.",
+     feito:"Troquei a senha, desliguei WPS e UPnP, atualizei o firmware e fechei as portas.",
+     teste:"Senha da etiqueta recusada; nenhuma porta responde de fora.",
+     ev:"senha da etiqueta: aceita\nWPS: ligado · UPnP: ligado\nfirmware: 2018\nportas abertas para a internet: 5", ref:"CIS 4.1 · 4.7"},
+    {sev:"high",t:"Não existia nenhuma cópia dos dados",
+     antes:"Agenda, clientes e financeiro só no notebook. Nunca tinha sido feita uma cópia.",
+     perigo:"Um defeito, um roubo ou um vírus apagaria tudo e pararia o atendimento.",
+     feito:"Cópia automática diária na nuvem e cópia semanal em pendrive, guardado desconectado.",
+     teste:"Arquivo apagado e recuperado em 3 minutos, na frente do dono.",
+     ev:"cópias existentes: nenhuma", ref:"CIS 11.1 – 11.4"},
+    {sev:"high",t:"A mesma senha em 6 contas e ex-funcionários com acesso",
+     antes:"6 contas críticas com a mesma senha, nenhuma com verificação em duas etapas. 7 usuários ativos para 4 pessoas.",
+     perigo:"Uma senha vazada abriria e-mail, Instagram, agenda e banco. Ex-funcionários ainda entravam.",
+     feito:"Cofre de senhas, uma senha por conta, verificação em duas etapas, acessos antigos revogados e checklist de saída.",
+     teste:"6 de 6 contas pedem o código; nenhum ex-funcionário tem acesso.",
+     ev:"contas com a mesma senha: 6\nverificação em duas etapas: 0 de 6\nusuários ativos: 7 para 4 pessoas", ref:"CIS 5.2 · 5.3 · 6.2 · 6.5"},
+    {sev:"high",t:"Antivírus parado havia mais de 90 dias e programas suspeitos",
+     antes:"A atualização automática estava desligada. Havia 4 programas suspeitos instalados.",
+     perigo:"O computador do financeiro não reconhecia ameaças recentes e rodava programas de origem desconhecida.",
+     feito:"Religuei a atualização automática, atualizei o antivírus e removi os programas.",
+     teste:"Última atualização em 28/11/2026; varredura sem ameaças.",
+     ev:"atualização automática: desligada\núltima atualização: mais de 90 dias\nprogramas suspeitos: 4", ref:"CIS 10.1 · 10.2"},
+    {sev:"high",t:"Clientes, caixa e câmeras no mesmo Wi-Fi, fraco no fundo",
+     antes:"Uma rede só, senha num papel na recepção, roteador em lugar ruim e canal disputado com 14 redes vizinhas.",
+     perigo:"A internet caía no fundo da loja, e o cliente na cadeira ficava na mesma rede do computador do financeiro.",
+     feito:"Mudei o roteador de lugar, ajustei o canal e separei três redes: equipe, câmeras e clientes.",
+     teste:"Fundo da loja de 6 para 52 Mbps; celular de cliente não alcança o notebook.",
+     ev:"sinal no fundo: -74 dBm\nredes vizinhas no canal: 14\nredes Wi-Fi: 1 para tudo", ref:"CIS 12.1 · 3.12"},
+    {sev:"med",t:"Aparelhos desconhecidos dentro da rede",
+     antes:"O dono citou 3 equipamentos. A varredura encontrou 9: 2 de ex-funcionários e 1 que ninguém soube identificar.",
+     perigo:"Havia aparelhos de fora da empresa dentro da rede havia meses, e ninguém sabia.",
+     feito:"Fiz o inventário, defini um responsável para cada aparelho e removi os desconhecidos.",
+     teste:"Varredura 7 dias depois: 0 desconhecidos.",
+     ev:"citados pelo dono: 3\nencontrados na varredura: 9\nde ex-funcionários: 2 · não identificado: 1", ref:"CIS 1.1 · 1.2"}
+  ],
+
+  wifi: {
+    texto: "Era a queixa do dono. Medi em 4 pontos da loja, antes e depois, com o mesmo aparelho e no mesmo horário. O fundo era o pior ponto.",
+    pontos: [
+      ["Fundo da loja", 6, 52, "Sinal antes: -74 dBm, com 14 redes vizinhas no mesmo canal."]
+    ]
+  },
+
+  rotina: [
+    ["Toda semana","Conectar o pendrive para a cópia semanal e guardar de novo, desconectado."],
+    ["Quando alguém sair","Seguir o checklist de saída no mesmo dia: revogar acessos e trocar as senhas que a pessoa conhecia."],
+    ["Se o antivírus avisar","Não desligar a atualização automática. É ela que mantém a proteção em dia."]
+  ],
+  invN: "3 citados, 9 encontrados",
+  inventario: "O dono citou 3 equipamentos. A varredura da rede encontrou 9, sendo 2 de ex-funcionários e 1 que ninguém soube identificar. Os desconhecidos foram removidos, e cada aparelho que ficou tem um responsável.",
+  metodo: [
+    "Comecei só depois da autorização por escrito, que inclui a publicação anônima.",
+    "Usei como referência o CIS Controls v8 (IG1) e o NIST CSF 2.0.",
+    "Registrei cada achado com data, ação, teste e classificação de risco.",
+    "Nenhum risco ficou para depois: os 7 foram resolvidos.",
+    "Não vi nem anotei nenhuma senha: quem digitava era o titular da conta.",
+    "Maquininha de cartão fora do escopo: pertence à credenciadora."
+  ],
+  glossario: [
+    ["Roteador","A caixinha da internet que cria o Wi-Fi."],
+    ["Firmware","O sistema interno de um aparelho, como o roteador ou o gravador das câmeras."],
+    ["UPnP","Recurso que deixa aparelhos abrirem portas para a internet sozinhos, sem ninguém perceber."],
+    ["Backup","Cópia dos arquivos guardada em outro lugar."],
+    ["Verificação em duas etapas","Além da senha, a conta pede um código que aparece no celular."],
+    ["Mbps","Velocidade da internet. Quanto maior, mais rápido."]
+  ]
+};
+
+/* ============================================================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SEV = {crit:"Urgente",high:"Grave",med:"Moderado",low:"Leve"};
+
+$("#sub").innerHTML = CASE.sub;
+$("#author").textContent = CASE.autor;
+$("#proof").innerHTML = CASE.provaRapida.map(([v,l,c])=>`<div class="${c}"><b class="num">${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+
+$("#ba").innerHTML = CASE.resumo.map(([t,a,b])=>`
+  <div class="ba-row"><div class="topic"><span class="label">Risco</span><h3>${esc(t)}</h3></div>
+  <div class="side b"><span class="label">Antes</span><p>${esc(a)}</p></div>
+  <div class="arrow" aria-hidden="true">→</div>
+  <div class="side a"><span class="label">Agora</span><p>${esc(b)}</p></div></div>`).join("");
+
+$("#tests").innerHTML = CASE.testes.map(([t,c,r])=>`
+  <div class="test"><span class="tick" aria-hidden="true">✓</span><div><h3>${esc(t)}</h3><p>${esc(c)}</p></div><span class="res">${esc(r)}</span></div>`).join("");
+
+$("#probs").innerHTML = CASE.problemas.map((p,i)=>`
+  <article class="prob">
+    <div class="prob-h"><span class="n num">${String(i+1).padStart(2,"0")}</span><h3>${esc(p.t)}</h3><span class="sev ${p.sev}">${SEV[p.sev]}</span></div>
+    <div class="steps">
+      <div class="step"><span class="label">O que acontecia</span><p>${esc(p.antes)}</p></div>
+      <div class="step"><span class="label">Por que era perigoso</span><p>${esc(p.perigo)}</p></div>
+      <div class="step"><span class="label">O que eu fiz</span><p>${esc(p.feito)}</p></div>
+      <div class="step done"><span class="label">✓ Como testei</span><p>${esc(p.teste)}</p></div>
+    </div>
+    <details class="tech"><summary>Detalhe técnico</summary><div class="ev">${esc(p.ev)}</div><p class="ref">Referência: ${esc(p.ref)}</p></details>
+  </article>`).join("");
+
+$("#wifiText").textContent = CASE.wifi.texto;
+const W = Math.max(...CASE.wifi.pontos.map(p=>Math.max(p[1],p[2])));
+$("#wifi").innerHTML = CASE.wifi.pontos.map(([n,a,b,s])=>`
+  <div class="spot"><h3>${esc(n)}</h3>
+    <div class="bars">
+      <div class="bar"><div class="lbl"><span>antes</span><b class="num">${a} Mbps</b></div><div class="track"><div class="fill" style="width:${Math.max(1,a/W*100)}%;background:var(--red)"></div></div></div>
+      <div class="bar"><div class="lbl"><span>depois</span><b class="num">${b} Mbps</b></div><div class="track"><div class="fill" style="width:${b/W*100}%;background:var(--green)"></div></div></div>
+    </div>
+    <p class="say"><b>${(b/a).toFixed(1).replace('.',',')}× mais rápido.</b> ${esc(s)}</p></div>`).join("");
+
+$("#routine").innerHTML = CASE.rotina.map(([w,d])=>`<div><span class="label">Rotina</span><span class="when">${esc(w)}</span><p>${esc(d)}</p></div>`).join("");
+$("#invN").textContent = CASE.invN;
+$("#invText").textContent = CASE.inventario;
+$("#method").innerHTML = CASE.metodo.map(m=>`<li>${esc(m)}</li>`).join("");
+$("#gloss").innerHTML = CASE.glossario.map(([t,d])=>`<div><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join("");
+
+/* Faixa "degradê": traços curtos que vão do caos (vermelho) à ordem (azul, 45°). Semente fixa = mesmo desenho sempre. */
+(function(){
+  const cv=$("#fade"), ctx=cv.getContext("2d");
+  function hex(v){v=v.trim();if(v[0]!=="#")return[120,120,120];return[1,3,5].map(i=>parseInt(v.slice(i,i+2),16))}
+  function draw(){
+    const cs=getComputedStyle(document.documentElement);
+    const R=hex(cs.getPropertyValue("--red")),I=hex(cs.getPropertyValue("--ink")),S=hex(cs.getPropertyValue("--steel"));
+    const dpr=Math.min(2,window.devicePixelRatio||1), w=cv.clientWidth, h=cv.clientHeight;
+    cv.width=w*dpr; cv.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+    let seed=1709; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    const gauss=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+    const mix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t));
+    const col=t=>t<.45?mix(R,I,Math.pow(t/.45,1.3)):t<.6?I:mix(I,S,Math.min(1,(t-.6)/.3));
+    const step=7, L=13; ctx.lineWidth=1.4; ctx.lineCap="round";
+    for(let x=6;x<w-6;x+=step){
+      const t=x/w, chaos=Math.pow(1-t,1.8), n=1+Math.round(chaos*2);
+      for(let y=10;y<h-8;y+=11){
+        for(let k=0;k<n;k++){
+          if(t>.6&&k>0)continue;
+          const jx=t<.82?gauss()*chaos*7:0, jy=t<.82?gauss()*chaos*6:0;
+          const a=(45+(t<.82?gauss()*chaos*62:0))*Math.PI/180, dx=Math.cos(a)*L/2, dy=Math.sin(a)*L/2;
+          const px=Math.min(Math.max(x+jx,8),w-8), py=Math.min(Math.max(y+jy,8),h-8);
+          ctx.strokeStyle=`rgb(${col(t).join(",")})`;
+          ctx.beginPath();ctx.moveTo(px-dx,py+dy);ctx.lineTo(px+dx,py-dy);ctx.stroke();
+        }
+      }
+    }
+  }
+  draw(); let to; addEventListener("resize",()=>{clearTimeout(to);to=setTimeout(draw,120)});
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",draw);
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+})();
+</script>
