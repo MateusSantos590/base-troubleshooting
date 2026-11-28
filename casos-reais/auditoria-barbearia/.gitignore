@@ -1,0 +1,7 @@
+# Evidências brutas: contêm IPs, MACs, prints com dados reais. NUNCA versionar.
+evidencias/
+*.xml
+inventario-*.txt
+wifi-medicoes.csv
+# Lista de termos do cliente usada pela trava de publicação
+.termos-proibidos
